@@ -1,6 +1,6 @@
 # Discord: Message Components V2 (for LLMs)
 
-> _State: 2026-05-10_
+> _State: 2026-08-12_
 
 This repository contains a markdown documentation file [`docs.md`](/docs.md) designed for use with LLMs.
 

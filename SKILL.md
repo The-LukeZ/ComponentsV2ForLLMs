@@ -128,7 +128,7 @@ An interactive component. Must be inside an [Action Row](#action-row) or a [Sect
 | style     | integer       | A [button style](#button-styles)                             |
 | label?    | string        | Button text; max 80 characters                               |
 | emoji?    | partial emoji | `name`, `id`, and `animated`                                 |
-| custom_id | string        | Required for non-link, non-premium buttons; 1–100 characters |
+| custom_id? | string        | Required for non-link, non-premium buttons; 1–100 characters |
 | sku_id?   | snowflake     | Required for premium buttons                                 |
 | url?      | string        | Required for link buttons; max 512 characters                |
 | disabled? | boolean       | Defaults to `false`                                          |
@@ -149,6 +149,13 @@ Rules:
 - Non-link, non-premium buttons: must have `custom_id`; cannot have `url` or `sku_id`
 - Link buttons: must have `url`; cannot have `custom_id`
 - Premium buttons: must have `sku_id`; cannot have `custom_id`, `label`, `url`, or `emoji`
+
+#### Button Content Guidelines
+
+- Recommended: max 34 characters with an icon or emoji, max 38 without one (the API hard limit is 80)
+- Use verbs that indicate the outcome of the action; keep text concise and avoid jargon
+- Use only one `Primary` button per group to create hierarchy
+- If several buttons carry equal significance, use `Secondary` for all of them
 
 #### Example
 
@@ -181,7 +188,7 @@ Allows users to select one or more from defined options. Must be inside an [Acti
 | custom_id     | string  | 1–100 characters                                                                     |
 | options       | array   | Up to 25 [select options](#string-select-option-structure)                           |
 | placeholder?  | string  | Placeholder text; max 150 characters                                                 |
-| min_values?   | integer | Min items to choose; min 0, max 25; defaults to 1. Must be ≥1 if `required` is true. |
+| min_values?   | integer | Min items to choose; min 0, max 25; defaults to 1. Must be omitted or ≥1 when `required` is omitted or true. |
 | max_values?   | integer | Max items to choose; max 25; defaults to 1                                           |
 | required?\*   | boolean | Modal only — whether the field is required (defaults to `true`)                      |
 | disabled?\*\* | boolean | Message only — whether disabled (defaults to `false`)                                |
@@ -249,6 +256,34 @@ The number of options must be within the range of `min_values` and `max_values`.
       ]
     }
   ]
+}
+```
+
+In a modal, wrap it in a [Label](#label) instead of an Action Row:
+
+```json
+{
+  "type": 9,
+  "data": {
+    "custom_id": "bug_modal",
+    "title": "Bug Survey",
+    "components": [
+      {
+        "type": 18,
+        "label": "Favorite bug?",
+        "component": {
+          "type": 3,
+          "custom_id": "favorite_bug",
+          "placeholder": "Ants are the best",
+          "options": [
+            { "label": "Ant", "value": "ant", "description": "(best option)" },
+            { "label": "Butterfly", "value": "butterfly" },
+            { "label": "Caterpillar", "value": "caterpillar" }
+          ]
+        }
+      }
+    ]
+  }
 }
 ```
 
@@ -326,7 +361,7 @@ Allows users to select one or more server members. Must be inside an [Action Row
 | custom_id       | string  | 1–100 characters                                                                     |
 | placeholder?    | string  | Max 150 characters                                                                   |
 | default_values? | array   | Array of [default value objects](#select-default-value-structure)                    |
-| min_values?     | integer | Min items to choose; min 0, max 25; defaults to 1. Must be ≥1 if `required` is true. |
+| min_values?     | integer | Min items to choose; min 0, max 25; defaults to 1. Must be omitted or ≥1 when `required` is omitted or true. |
 | max_values?     | integer | Max items to choose; max 25; defaults to 1                                           |
 | required?\*     | boolean | Modal only — defaults to `true`                                                      |
 | disabled?\*\*   | boolean | Message only — defaults to `false`                                                   |
@@ -478,7 +513,7 @@ Allows users to select one or more channels. Type `8`. Can be filtered by channe
 | channel_types?  | array   | List of [channel types](#channel-types) to include                                   |
 | placeholder?    | string  | Max 150 characters                                                                   |
 | default_values? | array   | Array of [default value objects](#select-default-value-structure) (type `"channel"`) |
-| min_values?     | integer | Min items to choose; min 0, max 25; defaults to 1. Must be ≥1 if `required` is true. |
+| min_values?     | integer | Min items to choose; min 0, max 25; defaults to 1. Must be omitted or ≥1 when `required` is omitted or true. |
 | max_values?     | integer | Max items to choose; max 25; defaults to 1                                           |
 | required?\*     | boolean | Modal only — defaults to `true`                                                      |
 | disabled?\*\*   | boolean | Message only — defaults to `false`                                                   |
@@ -528,6 +563,29 @@ Same structure as User Select but type `8`; `values` contains channel snowflakes
 }
 ```
 
+In a modal, wrap it in a [Label](#label) instead of an Action Row:
+
+```json
+{
+  "type": 9,
+  "data": {
+    "custom_id": "channel_modal",
+    "title": "Lockdown",
+    "components": [
+      {
+        "type": 18,
+        "label": "Which channel should be locked?",
+        "component": {
+          "type": 8,
+          "custom_id": "channel_selected",
+          "required": true
+        }
+      }
+    ]
+  }
+}
+```
+
 ---
 
 ## Section
@@ -542,6 +600,8 @@ A top-level layout component (message only, requires IS_COMPONENTS_V2) that asso
 | id?        | integer | Optional identifier                            |
 | components | array   | 1–3 [Text Display](#text-display) components   |
 | accessory  | object  | A [Button](#button) or [Thumbnail](#thumbnail) |
+
+> Don't hardcode `components` to hold only Text Displays — Discord may allow other child components in the future. The same applies to `accessory`.
 
 #### Example
 
@@ -616,7 +676,7 @@ A content component that displays a small image. Only usable as the `accessory` 
 | type         | integer             | `11` for thumbnail                                        |
 | id?          | integer             | Optional identifier                                       |
 | media        | unfurled media item | An [unfurled media item](#unfurled-media-item) with a URL |
-| description? | string              | Alt text; max 1024 characters                             |
+| description? | ?string             | Alt text; max 1024 characters                             |
 | spoiler?     | boolean             | Whether to blur the image. Defaults to `false`            |
 
 See [Section](#section) for a usage example.
@@ -640,7 +700,7 @@ A top-level content component (message only, requires IS_COMPONENTS_V2) displayi
 | Field        | Type                | Description                                    |
 | ------------ | ------------------- | ---------------------------------------------- |
 | media        | unfurled media item | An [unfurled media item](#unfurled-media-item) |
-| description? | string              | Alt text; max 1024 characters                  |
+| description? | ?string             | Alt text; max 1024 characters                  |
 | spoiler?     | boolean             | Whether to blur the item. Defaults to `false`  |
 
 #### Example
@@ -881,14 +941,17 @@ Allows users to upload files in modals. Must be inside a [Label](#label).
 
 #### File Upload Structure
 
-| Field       | Type    | Description                                                                          |
-| ----------- | ------- | ------------------------------------------------------------------------------------ |
-| type        | integer | `19` for file upload                                                                 |
-| id?         | integer | Optional identifier                                                                  |
-| custom_id   | string  | 1–100 characters                                                                     |
-| min_values? | integer | Min files to upload; min 0, max 10; defaults to 1. Must be ≥1 if `required` is true. |
-| max_values? | integer | Max files to upload; max 10; defaults to 1                                           |
-| required?   | boolean | Whether upload is required to submit modal; defaults to `true`                       |
+| Field        | Type             | Description                                                                                       |
+| ------------ | ---------------- | ------------------------------------------------------------------------------------------------- |
+| type         | integer          | `19` for file upload                                                                              |
+| id?          | integer          | Optional identifier                                                                               |
+| custom_id    | string           | 1–100 characters                                                                                  |
+| min_values?  | integer          | Min files to upload; min 0, max 10; defaults to 1. Must be omitted or ≥1 when `required` is omitted or `true`. |
+| max_values?  | integer          | Max files to upload; max 10; defaults to 1                                                        |
+| required?    | boolean          | Whether upload is required to submit modal; defaults to `true`                                    |
+| file_types?\* | array of strings | File types to filter for; `image`, `video`, `audio`, or any dot-prefixed extension such as `.pdf`; max 10 |
+
+\* `file_types` only matches against the file extension.
 
 Max file size is determined by the user's upload limit in that channel.
 
@@ -919,7 +982,8 @@ Max file size is determined by the user's upload limit in that channel.
           "custom_id": "file_upload",
           "min_values": 1,
           "max_values": 10,
-          "required": true
+          "required": true,
+          "file_types": ["image", ".pdf"]
         }
       }
     ]
@@ -1016,7 +1080,7 @@ A modal-only interactive component for selecting one or many options via checkbo
 | id?         | integer | Optional identifier                                                                  |
 | custom_id   | string  | 1–100 characters                                                                     |
 | options     | array   | 1–10 [checkbox group options](#checkbox-group-option-structure)                      |
-| min_values? | integer | Min items to select; min 0, max 10; defaults to 1. Must be ≥1 if `required` is true. |
+| min_values? | integer | Min items to select; min 0, max 10; defaults to 1. Must be omitted or ≥1 when `required` is omitted or true. |
 | max_values? | integer | Max items to select; min 1, max 10; defaults to number of options                    |
 | required?   | boolean | Whether selecting within the group is required; defaults to `true`                   |
 
@@ -1120,6 +1184,80 @@ A modal-only single checkbox for yes/no style questions. Must be inside a [Label
   }
 }
 ```
+
+---
+
+## Interaction Payload Shapes
+
+The per-component "Interaction Response Structure" tables above describe single components. This is how they nest in the payload your app receives.
+
+#### Message Component Interaction
+
+`type: 3` (MESSAGE_COMPONENT). The component's data sits flat on `data`, and the component type is returned as `component_type`:
+
+```json
+{
+  "type": 3,
+  "data": {
+    "component_type": 3,
+    "id": 2,
+    "custom_id": "favorite_bug",
+    "values": ["butterfly"]
+  }
+}
+```
+
+#### Modal Submit Interaction
+
+`type: 5` (MODAL_SUBMIT). `data.components` mirrors the modal's layout, so each answer is nested inside its [Label](#label) under `component`, and the component type is returned as `type` (not `component_type`). Resolved entities live on `data.resolved`, not inside the Label:
+
+```json
+{
+  "type": 5,
+  "data": {
+    "custom_id": "bug_submit_modal",
+    "components": [
+      {
+        "type": 18,
+        "id": 1,
+        "component": {
+          "type": 4,
+          "id": 2,
+          "custom_id": "game_feedback",
+          "value": "Shadows still need help"
+        }
+      },
+      {
+        "type": 18,
+        "id": 3,
+        "component": {
+          "type": 19,
+          "id": 4,
+          "custom_id": "file_upload",
+          "values": ["111111111111111111"]
+        }
+      }
+    ],
+    "resolved": {
+      "attachments": {
+        "111111111111111111": {
+          "id": "111111111111111111",
+          "filename": "bug.png",
+          "content_type": "image/png",
+          "size": 241394,
+          "width": 2482,
+          "height": 604,
+          "ephemeral": true,
+          "url": "https://cdn.discordapp.com/ephemeral-attachments/...",
+          "proxy_url": "https://media.discordapp.net/ephemeral-attachments/..."
+        }
+      }
+    }
+  }
+}
+```
+
+Top-level modal components that are not Labels (e.g. a [Text Display](#text-display)) also appear in `data.components`, carrying only `type` and `id`.
 
 ---
 
