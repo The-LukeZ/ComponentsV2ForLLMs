@@ -6,7 +6,7 @@ This repository contains a markdown documentation file [`docs.md`](/docs.md) des
 
 The goal is to provide a clear, structured reference for Discord's Message Components V2, making it easy for LLMs to answer questions or generate Components V2 JSON.
 
-The source was the Components Reference documentation provided by Discord [here](https://github.com/discord/discord-api-docs/blob/main/docs/components/reference.mdx).
+The source was the Components Reference documentation provided by Discord [here](https://github.com/discord/discord-api-docs/blob/main/developers/components/reference.mdx).
 I just stripped it down to the essentials.
 
 ## Features
