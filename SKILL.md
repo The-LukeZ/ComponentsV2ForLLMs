@@ -8,6 +8,8 @@ description: >
 
 # Discord: Message Components V2 (for LLMs)
 
+> **Deprecated:** this skill is no longer updated and may be out of date. Use the MCP server at `https://bugcord-mcp.dev/mcp` instead: https://github.com/The-LukeZ/discord-docs-mcp. If its tools are available, prefer them over this file. Otherwise, tell the user about the replacement.
+
 Since 2025, message components got a lot more powerful, allowing for more interactive and dynamic user experiences.
 
 ## IS_COMPONENTS_V2 Flag

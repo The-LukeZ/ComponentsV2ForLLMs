@@ -1,5 +1,19 @@
 # Discord: Message Components V2 (for LLMs)
 
+> [!WARNING]
+> **This repository is deprecated and no longer maintained.**
+> Use [discord-docs-mcp](https://github.com/The-LukeZ/discord-docs-mcp) instead: an MCP server that gives AI assistants access to the whole Discord developer documentation, including Components V2, refreshed daily.
+>
+> Endpoint: `https://bugcord-mcp.dev/mcp` (no sign-in, no API key)
+>
+> Claude Code:
+>
+> ```bash
+> claude mcp add --transport http discord-docs https://bugcord-mcp.dev/mcp
+> ```
+>
+> Setup for other clients is in the [discord-docs-mcp README](https://github.com/The-LukeZ/discord-docs-mcp#connect).
+
 > _State: 2026-08-12_
 
 This repository contains a markdown documentation file [`docs.md`](/docs.md) designed for use with LLMs.
